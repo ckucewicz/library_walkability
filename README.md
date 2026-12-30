@@ -50,6 +50,12 @@ This spatial analysis looks more closely at Philadelphia's walkability through a
 - **Point in time:** Three libraries were temporarily closed for renovation. The results will change when they reopen.
 - **City libraries only:** Libraries outside Philadelphia were not included, even if one is closer for some residents.
 
+## Next Steps
+ 
+- Improve the map with interactive features and mark places where nobody lives, such as rivers and airports
+- Consider adding a population density layer
+- Analyze how far people live from a rapid transit stop
+
 ## Reproducibility
 
 **Requirements:** Python with `pandas`, `geopy`, `geopandas` and `requests`, a free openrouteservice API key, and QGIS.
