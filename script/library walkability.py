@@ -1,10 +1,17 @@
-# pip install pandas geopy
+# pip install pandas geopy geopandas requests
+from pathlib import Path
+
 import pandas as pd
 from geopy.geocoders import Nominatim
 from geopy.extra.rate_limiter import RateLimiter
 
+# Folders
+repo = Path.home() / "Documents/GIS/library_walkability"
+data_dir = repo / "data"
+layers_dir = repo / "QGIS layers"
+
 # Load
-data = pd.read_csv('PhiladelphiaLibraries201302.csv')
+data = pd.read_csv(data_dir / "PhiladelphiaLibraries201302.csv")
 
 # Drop non-public operations sites
 drop = [
@@ -56,21 +63,17 @@ data['lon'] = locations.apply(lambda loc: loc.longitude if loc else None)
 # Check and save
 print(len(data))  # should be 54
 print(data.loc[data['lat'].isna(), ['ASSET_NAME', 'Address']])
-data.to_csv('philly_libraries_clean.csv', index=False)
+data.to_csv(data_dir / "philly_libraries_clean.csv", index=False)
 
 ## Calculating Populations
-# pip install geopandas pandas requests
 from getpass import getpass
-from pathlib import Path
 
 import geopandas as gpd
-import pandas as pd
 import requests
 
-folder = Path.home() / "Documents/GIS/Philly Libraries"
 
 # Open libraries only, without the specialized LAMP service
-libs = pd.read_csv(folder / "philly_libraries_clean.csv")
+libs = pd.read_csv(data_dir / "philly_libraries_clean.csv")
 libs = libs[libs["is_open"] & (libs["ASSET_NAME"] != "Library For Blind/Physically Handicapped")]
 assert libs[["lat", "lon"]].notna().all().all(), "Some libraries are missing coordinates"
 
@@ -92,10 +95,10 @@ walk = gpd.GeoDataFrame.from_features(features, crs=4326).to_crs(2272)
 walk = gpd.GeoDataFrame(geometry=[walk.union_all()], crs=2272)
 
 # Tracts: coordinates are in feet, so override the 4326 label
-tracts = gpd.read_file(folder / "census_tracts_2020.geojson").set_crs(2272, allow_override=True)
+tracts = gpd.read_file(layers_dir / "census_tracts_2020.geojson").set_crs(2272, allow_override=True)
 
 # Population (row 2 of the Census file is a second header)
-pop = pd.read_csv(folder / "tract_population.csv", skiprows=[1], dtype=str)
+pop = pd.read_csv(data_dir / "tract_population.csv", skiprows=[1], dtype=str)
 pop["geoid"] = pop["GEO_ID"].str[-11:]
 pop["population"] = pop["P1_001N"].astype(int)
 
@@ -112,4 +115,35 @@ print(f"Total population: {total:,.0f}")
 print(f"Outside a 15 minute walk: {total - pop_inside:,.0f} ({1 - pop_inside / total:.1%})")
 
 # Save so your map matches the number
-walk.to_crs(4326).to_file(folder / "walk_areas_open.geojson", driver="GeoJSON")
+walk.to_crs(4326).to_file(layers_dir / "walk_areas_open.geojson", driver="GeoJSON")
+
+
+## Calculating population within walking distance of closed branches
+closed_names = [
+    "Library Branch - Mcpherson Square",
+    "Library Branch - Falls Of Schuylkill",
+    "Library Branch - Cecil B. Moore",
+]
+closed = pd.read_csv(data_dir / "philly_libraries_clean.csv")
+closed = closed[closed["ASSET_NAME"].isin(closed_names)]
+assert len(closed) == 3 and closed[["lat", "lon"]].notna().all().all()
+
+response = requests.post(
+    "https://api.heigit.org/openrouteservice/v2/isochrones/foot-walking",
+    headers={"Authorization": key},
+    json={"locations": closed[["lon", "lat"]].values.tolist(),
+          "range": [900], "location_type": "destination"},
+    timeout=60,
+)
+response.raise_for_status()
+closed_walk = gpd.GeoDataFrame.from_features(response.json()["features"], crs=4326).to_crs(2272)
+
+combined = gpd.GeoDataFrame(
+    geometry=[walk.union_all().union(closed_walk.union_all())], crs=2272
+)
+inside_all = gpd.overlay(tracts, combined, how="intersection")
+pop_all = (inside_all["population"] * inside_all.area / inside_all["full_area"]).sum()
+
+print(f"Would gain access: {pop_all - pop_inside:,.0f} ({(pop_all - pop_inside) / total:.1%} of residents)")
+print(f"Within a 15 minute walk: {pop_all:,.0f} ({pop_all / total:.1%})")
+print(f"Still outside: {total - pop_all:,.0f} ({1 - pop_all / total:.1%})")
