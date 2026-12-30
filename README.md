@@ -1,6 +1,6 @@
 # Library Walkability in Philadelphia
 
-![Map of 15-minute walking areas around Philadelphia's open libraries, with temporarily closed branches marked](map%20output/library%20walkability.png)
+![Map of 15-minute walking areas around Philadelphia's open libraries, with temporarily closed branches marked](map%20output/Philly%20Library%20Walkability%20Map.png)
 
 ## Background
 
