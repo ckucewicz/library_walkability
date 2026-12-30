@@ -1,5 +1,15 @@
 # Library Walkability in Philadelphia
 
+![Map of 15-minute walking areas around Philadelphia's open libraries](https://github.com/ckucewicz/library_walkability/blob/main/map%20output/library%20walkability.png)
+
+## Background
+
+Philadelphia's glowing reputation as a walkable city is due in part to its pre-war design. Specifically, its grid system and narrow streets are hard to find in other areas of the country. But what good is walkability if there are no desirable destinations to walk to?
+
+## Research Question
+
+This spatial analysis looks more closely at Philadelphia's walkability through access to its libraries. Libraries are a vital city resource and are meant to be accessible to everyone, so I set out to answer: **What percentage of Philadelphia's residents live within a 15-minute walk of a library?**
+
 ## Findings
 
 **Nearly 1 in 3 Philadelphians live more than a 15-minute walk from an open Free Library of Philadelphia location.**
@@ -9,16 +19,6 @@
 | Within a 15-minute walk | 1,086,000 | 68% |
 | More than a 15-minute walk | 518,000 | 32% |
 | Total (2020 Census) | 1,604,000 | 100% |
-
-![Map of 15-minute walking areas around Philadelphia's open libraries](map.png)
-
-## Background
-
-Philadelphia's glowing reputation as a walkable city is due in part to its pre-war design. Specifically, its grid system and narrow streets are hard to find in other areas of the country. But what good is walkability if there are no desirable destinations to walk to?
-
-## Research Question
-
-This spatial analysis looks more closely at Philadelphia's walkability through access to its libraries. Libraries are a vital city resource and are meant to be accessible to everyone, so I set out to answer: **What percentage of Philadelphia's residents live within a 15-minute walk of a library?**
 
 ## Data Sources
 
