@@ -1,9 +1,11 @@
-# pip install pandas geopy geopandas requests
-from pathlib import Path
-
+#pip install pandas geopy geopandas requests
 import pandas as pd
 from geopy.geocoders import Nominatim
 from geopy.extra.rate_limiter import RateLimiter
+from getpass import getpass
+from pathlib import Path
+import geopandas as gpd
+import requests
 
 # Folders
 repo = Path.home() / "Documents/GIS/library_walkability"
@@ -66,11 +68,6 @@ print(data.loc[data['lat'].isna(), ['ASSET_NAME', 'Address']])
 data.to_csv(data_dir / "philly_libraries_clean.csv", index=False)
 
 ## Calculating Populations
-from getpass import getpass
-
-import geopandas as gpd
-import requests
-
 
 # Open libraries only, without the specialized LAMP service
 libs = pd.read_csv(data_dir / "philly_libraries_clean.csv")
